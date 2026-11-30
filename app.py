@@ -15,12 +15,27 @@ db.init_app(app)
 CATEGORIES = ["Drinks", "Pastries", "Sandwiches", "Breakfast", "Desserts"]
 
 
-def validate_item(form):
+def validate_item(form, item_id=None):
     errors = []
 
     name = form.get("name", "").strip()
     if not name:
         errors.append("Name is required.")
+    else:
+        database = db.get_db()
+        if item_id is None:
+            existing = database.execute(
+                "SELECT id FROM menu_items WHERE lower(trim(name)) = lower(trim(?))",
+                (name,),
+            ).fetchone()
+        else:
+            existing = database.execute(
+                "SELECT id FROM menu_items "
+                "WHERE lower(trim(name)) = lower(trim(?)) AND id != ?",
+                (name, item_id),
+            ).fetchone()
+        if existing is not None:
+            errors.append("A menu item with this name already exists.")
 
     price = form.get("price", type=float)
     if (
@@ -165,7 +180,7 @@ def edit_menu_item(item_id):
         available_value = request.form.get("available", "0").lower()
         available = 1 if available_value in ("1", "on", "true", "yes") else 0
 
-        errors = validate_item(request.form)
+        errors = validate_item(request.form, item_id=item_id)
         if errors:
             return render_template(
                 "edit_item.html",
