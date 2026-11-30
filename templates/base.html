@@ -14,11 +14,21 @@
     <ul>
       <li><a href="{{ url_for('menu') }}">Menu</a></li>
       <li><a href="{{ url_for('kitchen') }}">Kitchen</a></li>
-      <li><a href="{{ url_for('new_menu_item') }}">Add item</a></li>
+      <li><a href="{{ url_for('admin_menu') }}">Admin</a></li>
     </ul>
   </nav>
 
   <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flash-messages">
+          {% for message in messages %}
+            <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
     {% block content %}{% endblock %}
   </main>
 </body>

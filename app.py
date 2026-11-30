@@ -1,11 +1,12 @@
 import os
 from datetime import datetime
 
-from flask import abort, Flask, redirect, render_template, request, url_for
+from flask import abort, Flask, flash, redirect, render_template, request, url_for
 
 import db
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "dev")
 app.config["DATABASE"] = os.path.join(app.instance_path, "cafe.sqlite")
 os.makedirs(app.instance_path, exist_ok=True)
 db.init_app(app)
@@ -124,6 +125,83 @@ def new_menu_item():
         return redirect(url_for("menu"))
 
     return render_template("menu_form.html")
+
+
+@app.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
+def edit_menu_item(item_id):
+    database = db.get_db()
+    item = database.execute(
+        "SELECT id, name, description, category, price_cents, available "
+        "FROM menu_items WHERE id = ?",
+        (item_id,),
+    ).fetchone()
+    if item is None:
+        abort(404)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        description = request.form.get("description", "")
+        category = request.form.get("category", "")
+        price = request.form.get("price", "")
+        available_value = request.form.get("available", "0").lower()
+        available = 1 if available_value in ("1", "on", "true", "yes") else 0
+
+        if not name:
+            return render_template(
+                "edit_item.html",
+                item=item,
+                error="Name is required.",
+                name=name,
+                description=description,
+                category=category,
+                price=price,
+                available=available,
+            )
+
+        try:
+            if not price.strip():
+                raise ValueError
+            price_cents = round(float(price) * 100)
+        except (ValueError, TypeError, OverflowError):
+            return render_template(
+                "edit_item.html",
+                item=item,
+                error="Enter a valid price.",
+                name=name,
+                description=description,
+                category=category,
+                price=price,
+                available=available,
+            )
+
+        database.execute(
+            "UPDATE menu_items SET name = ?, description = ?, category = ?, "
+            "price_cents = ?, available = ? WHERE id = ?",
+            (name, description, category, price_cents, available, item_id),
+        )
+        database.commit()
+        flash("Menu item updated.")
+        return redirect(url_for("admin_menu"))
+
+    return render_template(
+        "edit_item.html",
+        item=item,
+        name=item["name"],
+        description=item["description"],
+        category=item["category"],
+        price=item["price_cents"] / 100,
+        available=item["available"],
+    )
+
+
+@app.route("/admin/menu")
+def admin_menu():
+    database = db.get_db()
+    menu_items = database.execute(
+        "SELECT id, name, category, price_cents, available "
+        "FROM menu_items ORDER BY id"
+    ).fetchall()
+    return render_template("admin_menu.html", menu_items=menu_items)
 
 
 if __name__ == "__main__":
