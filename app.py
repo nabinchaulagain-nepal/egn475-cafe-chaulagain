@@ -100,7 +100,20 @@ def new_menu_item():
                 price=price,
             )
 
-        price_cents = int(float(price) * 100)
+        try:
+            if not price.strip():
+                raise ValueError
+            price_cents = round(float(price) * 100)
+        except (ValueError, TypeError, OverflowError):
+            return render_template(
+                "menu_form.html",
+                error="Enter a valid price.",
+                name=name,
+                description=description,
+                category=category,
+                price=price,
+            )
+
         database = db.get_db()
         database.execute(
             "INSERT INTO menu_items (name, description, category, price_cents) "
