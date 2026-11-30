@@ -35,6 +35,14 @@
   </div>
 
   <h2>Sold out today</h2>
-  <p>Pastelito de Carne &middot; <a href="{{ url_for('menu') }}">Mark available</a></p>
+  {% if sold_out_items %}
+    <ul>
+      {% for item in sold_out_items %}
+        <li>{{ item.name }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Nothing is sold out.</p>
+  {% endif %}
   <a href="{{ url_for('menu') }}">View menu &rarr;</a>
 {% endblock %}
