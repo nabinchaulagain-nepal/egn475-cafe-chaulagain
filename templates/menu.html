@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Menu – Café Calle Ocho{% endblock %}
+
+{% block content %}
+  <h1>Menu</h1>
+  <p>Order ahead and skip the line. Pay at the counter when you pick up.</p>
+
+  {% for category, items in menu_by_category.items() %}
+    <h2>{{ category }}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Description</th>
+          <th>Price</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a></td>
+            <td>{{ item.description }}</td>
+            <td>${{ "%.2f"|format(item.price_cents / 100) }}</td>
+            <td>
+              {% if item.sold_out %}
+                <button disabled>Sold out</button>
+              {% else %}
+                <button>Add</button>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endfor %}
+{% endblock %}

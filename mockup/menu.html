@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu – Café Calle Ocho</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+  <nav class="container">
+    <ul><li><strong>Café Calle Ocho</strong></li></ul>
+    <ul>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="order.html">Your order</a></li>
+      <li><a href="kitchen.html">Kitchen</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="admin.html">Menu admin</a></li>
+    </ul>
+  </nav>
+  <main class="container">
+    <h1>Menu</h1>
+    <p>Order ahead and skip the line. Pay at the counter when you pick up.</p>
+
+    <h2>Coffee</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Description</th><th>Price</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Café con leche</td><td>Espresso with steamed milk, sweetened</td><td>$3.50</td><td><a href="order.html" role="button">Add</a></td></tr>
+        <tr><td>Cortadito</td><td>Espresso shot cut with a splash of milk</td><td>$2.75</td><td><a href="order.html" role="button">Add</a></td></tr>
+        <tr><td>Colada</td><td>Sweet Cuban espresso to share, 4 cups</td><td>$3.00</td><td><a href="order.html" role="button">Add</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Pastries</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Description</th><th>Price</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Pastelito de guayaba</td><td>Flaky pastry with guava and cream cheese</td><td>$2.25</td><td><a href="order.html" role="button">Add</a></td></tr>
+        <tr><td>Croqueta de jamón</td><td>Ham croquette, 2 pieces</td><td>$2.50</td><td><a href="order.html" role="button">Add</a></td></tr>
+        <tr><td>Tostada</td><td>Pressed Cuban bread with butter</td><td>$2.00</td><td><button disabled>Sold out</button></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Sandwiches</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Description</th><th>Price</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Cubano</td><td>Roast pork, ham, Swiss, pickles, mustard</td><td>$9.50</td><td><a href="order.html" role="button">Add</a></td></tr>
+        <tr><td>Medianoche</td><td>Cubano on sweet egg bread</td><td>$9.00</td><td><a href="order.html" role="button">Add</a></td></tr>
+      </tbody>
+    </table>
+
+    <a href="order.html" role="button">View your order (3 items)</a>
+  </main>
+</body>
+</html>

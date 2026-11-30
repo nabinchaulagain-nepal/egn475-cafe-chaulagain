@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Kitchen board – Café Calle Ocho{% endblock %}
+
+{% block content %}
+  <h1>Kitchen board</h1>
+  <p>{{ orders|length }} open orders &middot; oldest first</p>
+
+  <div class="grid">
+    {% for order in orders %}
+      <article>
+        <header>
+          <strong>#{{ order.id }}</strong> &middot; {{ order.customer }} &middot; {{ order.time }}<br>
+          <mark>{{ order.status }}</mark>
+        </header>
+        <ul>
+          {% for order_item in order["items"] %}
+            <li>{{ order_item.quantity }} &times; {{ order_item.name }}</li>
+          {% endfor %}
+        </ul>
+        {% if order.note %}
+          <p><em>Note: {{ order.note }}</em></p>
+        {% endif %}
+        <footer>
+          {% if order.status == "Preparing" %}
+            <button>Mark ready</button>
+          {% elif order.status == "Received" %}
+            <button>Start preparing</button>
+          {% elif order.status == "Ready" %}
+            <button class="secondary">Picked up</button>
+          {% endif %}
+        </footer>
+      </article>
+    {% endfor %}
+  </div>
+
+  <h2>Sold out today</h2>
+  <p>Pastelito de Carne &middot; <a href="{{ url_for('menu') }}">Mark available</a></p>
+  <a href="{{ url_for('menu') }}">View menu &rarr;</a>
+{% endblock %}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu admin – Café Calle Ocho</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+  <nav class="container">
+    <ul><li><strong>Café Calle Ocho</strong></li></ul>
+    <ul>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="order.html">Your order</a></li>
+      <li><a href="kitchen.html">Kitchen</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="admin.html">Menu admin</a></li>
+    </ul>
+  </nav>
+  <main class="container">
+    <h1>Menu admin</h1>
+
+    <h2>Add an item</h2>
+    <form>
+      <div class="grid">
+        <label>Name<input type="text" name="name" placeholder="Empanada de carne"></label>
+        <label>Price<input type="number" name="price" step="0.25" placeholder="3.00"></label>
+        <label>Category
+          <select name="category">
+            <option>Coffee</option><option>Pastries</option><option selected>Sandwiches</option>
+          </select>
+        </label>
+      </div>
+      <label>Description<input type="text" name="desc" placeholder="Beef empanada, baked"></label>
+      <a href="admin.html" role="button">Save item</a>
+    </form>
+
+    <h2>Current items</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Visible</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Café con leche</td><td>Coffee</td><td>$3.50</td><td>Yes</td><td><a href="admin.html">Edit</a> &middot; <a href="admin.html">Hide</a></td></tr>
+        <tr><td>Cortadito</td><td>Coffee</td><td>$2.75</td><td>Yes</td><td><a href="admin.html">Edit</a> &middot; <a href="admin.html">Hide</a></td></tr>
+        <tr><td>Pastelito de guayaba</td><td>Pastries</td><td>$2.25</td><td>Yes</td><td><a href="admin.html">Edit</a> &middot; <a href="admin.html">Hide</a></td></tr>
+        <tr><td>Tostada</td><td>Pastries</td><td>$2.00</td><td>Sold out</td><td><a href="admin.html">Edit</a> &middot; <a href="admin.html">Show</a></td></tr>
+        <tr><td>Cubano</td><td>Sandwiches</td><td>$9.50</td><td>Yes</td><td><a href="admin.html">Edit</a> &middot; <a href="admin.html">Hide</a></td></tr>
+      </tbody>
+    </table>
+    <a href="menu.html">View menu as a customer &rarr;</a>
+  </main>
+</body>
+</html>

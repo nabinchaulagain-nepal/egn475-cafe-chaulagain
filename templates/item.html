@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }} – Café Calle Ocho{% endblock %}
+
+{% block content %}
+  <h1>{{ item.name }}</h1>
+  <p>{{ item.description }}</p>
+  <p><strong>Category:</strong> {{ item.category }}</p>
+  <p><strong>Price:</strong> ${{ "%.2f"|format(item.price_cents / 100) }}</p>
+
+  {% if item.sold_out %}
+    <button disabled>Sold out</button>
+  {% else %}
+    <button>Add to order</button>
+  {% endif %}
+
+  <p><a href="{{ url_for('menu') }}">← Back to menu</a></p>
+{% endblock %}

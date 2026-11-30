@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order received – Café Calle Ocho</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+  <nav class="container">
+    <ul><li><strong>Café Calle Ocho</strong></li></ul>
+    <ul>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="order.html">Your order</a></li>
+      <li><a href="kitchen.html">Kitchen</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="admin.html">Menu admin</a></li>
+    </ul>
+  </nav>
+  <main class="container">
+    <h1>Order received!</h1>
+    <article>
+      <header><strong>Order #42</strong> &middot; for Marta &middot; 7:48 AM</header>
+      <ul>
+        <li>1 &times; Café con leche</li>
+        <li>2 &times; Pastelito de guayaba</li>
+      </ul>
+      <p>Note: No sugar</p>
+      <footer>Total: <strong>$8.00</strong> &middot; pay at the counter</footer>
+    </article>
+
+    <h2>Status</h2>
+    <progress value="25" max="100"></progress>
+    <p><strong>Received</strong> &rarr; Preparing &rarr; Ready &rarr; Picked up</p>
+    <p>Refresh this page or check with your order number to see when it is ready.</p>
+
+    <form>
+      <label for="num">Check another order</label>
+      <input type="number" id="num" name="num" placeholder="Order number">
+      <a href="confirmation.html" role="button" class="secondary">Check status</a>
+    </form>
+    <a href="menu.html">&larr; Back to menu</a>
+  </main>
+</body>
+</html>

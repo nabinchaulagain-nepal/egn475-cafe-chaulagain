@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitchen board – Café Calle Ocho</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+  <nav class="container">
+    <ul><li><strong>Café Calle Ocho</strong></li></ul>
+    <ul>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="order.html">Your order</a></li>
+      <li><a href="kitchen.html">Kitchen</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="admin.html">Menu admin</a></li>
+    </ul>
+  </nav>
+  <main class="container">
+    <h1>Kitchen board</h1>
+    <p>3 open orders &middot; oldest first</p>
+
+    <div class="grid">
+      <article>
+        <header><strong>#41</strong> &middot; Carlos &middot; 7:45 AM<br><mark>Preparing</mark></header>
+        <ul>
+          <li>2 &times; Cortadito</li>
+          <li>1 &times; Cubano</li>
+        </ul>
+        <footer><a href="kitchen.html" role="button">Mark ready</a></footer>
+      </article>
+
+      <article>
+        <header><strong>#42</strong> &middot; Marta &middot; 7:48 AM<br><mark>Received</mark></header>
+        <ul>
+          <li>1 &times; Café con leche</li>
+          <li>2 &times; Pastelito de guayaba</li>
+        </ul>
+        <p><em>Note: No sugar</em></p>
+        <footer><a href="kitchen.html" role="button">Start preparing</a></footer>
+      </article>
+
+      <article>
+        <header><strong>#40</strong> &middot; Yesenia &middot; 7:41 AM<br><mark>Ready</mark></header>
+        <ul>
+          <li>1 &times; Colada</li>
+          <li>3 &times; Croqueta de jamón</li>
+        </ul>
+        <footer><a href="kitchen.html" role="button" class="secondary">Picked up</a></footer>
+      </article>
+    </div>
+
+    <h2>Sold out today</h2>
+    <p>Tostada &middot; <a href="kitchen.html">Mark available</a></p>
+    <a href="history.html">View order history &rarr;</a>
+  </main>
+</body>
+</html>

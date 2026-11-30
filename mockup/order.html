@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your order – Café Calle Ocho</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+  <nav class="container">
+    <ul><li><strong>Café Calle Ocho</strong></li></ul>
+    <ul>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="order.html">Your order</a></li>
+      <li><a href="kitchen.html">Kitchen</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="admin.html">Menu admin</a></li>
+    </ul>
+  </nav>
+  <main class="container">
+    <h1>Your order</h1>
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Café con leche</td><td>1</td><td>$3.50</td><td><a href="order.html" role="button" class="secondary">Remove</a></td></tr>
+        <tr><td>Pastelito de guayaba</td><td>2</td><td>$4.50</td><td><a href="order.html" role="button" class="secondary">Remove</a></td></tr>
+      </tbody>
+      <tfoot><tr><td><strong>Total</strong></td><td></td><td><strong>$8.00</strong></td><td></td></tr></tfoot>
+    </table>
+
+    <form>
+      <label for="name">Name for pickup</label>
+      <input type="text" id="name" name="name" placeholder="Marta" required>
+      <label for="note">Note (optional)</label>
+      <input type="text" id="note" name="note" placeholder="No sugar">
+      <a href="confirmation.html" role="button">Place order</a>
+      <a href="menu.html" role="button" class="secondary">Back to menu</a>
+    </form>
+  </main>
+</body>
+</html>
