@@ -5,8 +5,12 @@
 {% block content %}
   <h1>Edit menu item</h1>
 
-  {% if error %}
-    <p role="alert"><strong>{{ error }}</strong></p>
+  {% if errors %}
+    <div role="alert">
+      {% for error in errors %}
+        <p><strong>{{ error }}</strong></p>
+      {% endfor %}
+    </div>
   {% endif %}
 
   <form method="post">
@@ -17,7 +21,15 @@
     <textarea id="description" name="description">{{ description or '' }}</textarea>
 
     <label for="category">Category</label>
-    <input type="text" id="category" name="category" value="{{ category or '' }}">
+    <select id="category" name="category">
+      <option value="">Choose a category</option>
+      {% for category_option in CATEGORIES %}
+        <option value="{{ category_option }}" {% if category == category_option %}selected{% endif %}>{{ category_option }}</option>
+      {% endfor %}
+      {% if category and category not in CATEGORIES %}
+        <option value="{{ category }}" selected>{{ category }}</option>
+      {% endif %}
+    </select>
 
     <label for="price">Price (dollars)</label>
     <input type="number" id="price" name="price" value="{{ price if price is not none else '' }}" step="0.01" min="0">

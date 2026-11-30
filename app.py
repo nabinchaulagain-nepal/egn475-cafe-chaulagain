@@ -1,3 +1,4 @@
+import math
 import os
 from datetime import datetime
 
@@ -10,6 +11,32 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev")
 app.config["DATABASE"] = os.path.join(app.instance_path, "cafe.sqlite")
 os.makedirs(app.instance_path, exist_ok=True)
 db.init_app(app)
+
+CATEGORIES = ["Drinks", "Pastries", "Sandwiches", "Breakfast", "Desserts"]
+
+
+def validate_item(form):
+    errors = []
+
+    name = form.get("name", "").strip()
+    if not name:
+        errors.append("Name is required.")
+
+    price = form.get("price", type=float)
+    if (
+        price is None
+        or price <= 0
+        or price > 50
+        or math.isinf(price)
+        or math.isnan(price)
+    ):
+        errors.append("Price must be a number greater than 0 and at most 50 dollars.")
+
+    category = form.get("category", "")
+    if category not in CATEGORIES:
+        errors.append("Category must be one of: Drinks, Pastries, Sandwiches, Breakfast, Desserts.")
+
+    return errors
 
 
 @app.route("/")
@@ -89,31 +116,22 @@ def new_menu_item():
         name = request.form.get("name", "").strip()
         description = request.form.get("description", "")
         category = request.form.get("category", "")
-        price = request.form.get("price", "")
+        price_text = request.form.get("price", "")
 
-        if not name:
+        errors = validate_item(request.form)
+        if errors:
             return render_template(
                 "menu_form.html",
-                error="Name is required.",
+                errors=errors,
+                CATEGORIES=CATEGORIES,
                 name=name,
                 description=description,
                 category=category,
-                price=price,
+                price=price_text,
             )
 
-        try:
-            if not price.strip():
-                raise ValueError
-            price_cents = round(float(price) * 100)
-        except (ValueError, TypeError, OverflowError):
-            return render_template(
-                "menu_form.html",
-                error="Enter a valid price.",
-                name=name,
-                description=description,
-                category=category,
-                price=price,
-            )
+        price = request.form.get("price", type=float)
+        price_cents = round(price * 100)
 
         database = db.get_db()
         database.execute(
@@ -122,9 +140,10 @@ def new_menu_item():
             (name, description, category, price_cents),
         )
         database.commit()
-        return redirect(url_for("menu"))
+        flash("Menu item added.")
+        return redirect(url_for("admin_menu"))
 
-    return render_template("menu_form.html")
+    return render_template("menu_form.html", CATEGORIES=CATEGORIES)
 
 
 @app.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
@@ -142,37 +161,26 @@ def edit_menu_item(item_id):
         name = request.form.get("name", "").strip()
         description = request.form.get("description", "")
         category = request.form.get("category", "")
-        price = request.form.get("price", "")
+        price_text = request.form.get("price", "")
         available_value = request.form.get("available", "0").lower()
         available = 1 if available_value in ("1", "on", "true", "yes") else 0
 
-        if not name:
+        errors = validate_item(request.form)
+        if errors:
             return render_template(
                 "edit_item.html",
                 item=item,
-                error="Name is required.",
+                errors=errors,
+                CATEGORIES=CATEGORIES,
                 name=name,
                 description=description,
                 category=category,
-                price=price,
+                price=price_text,
                 available=available,
             )
 
-        try:
-            if not price.strip():
-                raise ValueError
-            price_cents = round(float(price) * 100)
-        except (ValueError, TypeError, OverflowError):
-            return render_template(
-                "edit_item.html",
-                item=item,
-                error="Enter a valid price.",
-                name=name,
-                description=description,
-                category=category,
-                price=price,
-                available=available,
-            )
+        price = request.form.get("price", type=float)
+        price_cents = round(price * 100)
 
         database.execute(
             "UPDATE menu_items SET name = ?, description = ?, category = ?, "
@@ -186,6 +194,7 @@ def edit_menu_item(item_id):
     return render_template(
         "edit_item.html",
         item=item,
+        CATEGORIES=CATEGORIES,
         name=item["name"],
         description=item["description"],
         category=item["category"],
