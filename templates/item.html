@@ -8,7 +8,7 @@
   <p><strong>Category:</strong> {{ item.category }}</p>
   <p><strong>Price:</strong> ${{ "%.2f"|format(item.price_cents / 100) }}</p>
 
-  {% if item.sold_out %}
+  {% if not item.available %}
     <button disabled>Sold out</button>
   {% else %}
     <button>Add to order</button>
