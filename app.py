@@ -130,7 +130,13 @@ def item_detail(item_id):
 
 @app.route("/kitchen")
 def kitchen():
-    return render_template("kitchen.html", orders=ORDERS)
+    orders_oldest_first = sorted(ORDERS, key=lambda order: order["id"])
+    sold_out_items = [item for item in MENU_ITEMS if item["sold_out"]]
+    return render_template(
+        "kitchen.html",
+        orders=orders_oldest_first,
+        sold_out_items=sold_out_items,
+    )
 
 
 if __name__ == "__main__":
