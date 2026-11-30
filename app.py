@@ -1,6 +1,13 @@
+import os
+
 from flask import abort, Flask, redirect, render_template, url_for
 
+import db
+
 app = Flask(__name__)
+app.config["DATABASE"] = os.path.join(app.instance_path, "cafe.sqlite")
+os.makedirs(app.instance_path, exist_ok=True)
+db.init_app(app)
 
 MENU_ITEMS = [
     {
