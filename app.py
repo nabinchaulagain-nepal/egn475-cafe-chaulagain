@@ -1,7 +1,7 @@
 import os
 from datetime import datetime
 
-from flask import abort, Flask, redirect, render_template, url_for
+from flask import abort, Flask, redirect, render_template, request, url_for
 
 import db
 
@@ -80,6 +80,37 @@ def kitchen():
         orders=orders_oldest_first,
         sold_out_items=sold_out_items,
     )
+
+
+@app.route("/admin/menu/new", methods=["GET", "POST"])
+def new_menu_item():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        description = request.form.get("description", "")
+        category = request.form.get("category", "")
+        price = request.form.get("price", "")
+
+        if not name:
+            return render_template(
+                "menu_form.html",
+                error="Name is required.",
+                name=name,
+                description=description,
+                category=category,
+                price=price,
+            )
+
+        price_cents = int(float(price) * 100)
+        database = db.get_db()
+        database.execute(
+            "INSERT INTO menu_items (name, description, category, price_cents) "
+            "VALUES (?, ?, ?, ?)",
+            (name, description, category, price_cents),
+        )
+        database.commit()
+        return redirect(url_for("menu"))
+
+    return render_template("menu_form.html")
 
 
 if __name__ == "__main__":
