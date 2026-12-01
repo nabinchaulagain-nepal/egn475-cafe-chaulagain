@@ -23,7 +23,7 @@ CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER,
     customer_name TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'Received',
+    status TEXT NOT NULL DEFAULT 'received',
     notes TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id)
@@ -49,9 +49,9 @@ INSERT INTO menu_items (id, name, description, category, price_cents, available)
     (8, 'Batido de Mango', 'Creamy mango shake', 'Drinks', 650, 1);
 
 INSERT INTO orders (id, user_id, customer_name, status, notes, created_at) VALUES
-    (40, NULL, 'Yesenia', 'Ready', NULL, '2026-11-29 07:41:00'),
-    (41, NULL, 'Carlos', 'Preparing', NULL, '2026-11-29 07:45:00'),
-    (42, NULL, 'Marta', 'Received', 'No sugar', '2026-11-29 07:48:00');
+    (40, NULL, 'Yesenia', 'ready', NULL, '2026-11-29 07:41:00'),
+    (41, NULL, 'Carlos', 'preparing', NULL, '2026-11-29 07:45:00'),
+    (42, NULL, 'Marta', 'received', 'No sugar', '2026-11-29 07:48:00');
 
 INSERT INTO order_items (id, order_id, menu_item_id, quantity) VALUES
     (1, 40, 8, 1),

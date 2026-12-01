@@ -13,6 +13,11 @@ os.makedirs(app.instance_path, exist_ok=True)
 db.init_app(app)
 
 CATEGORIES = ["Drinks", "Pastries", "Sandwiches", "Breakfast", "Desserts"]
+NEXT_STATUS = {
+    "received": "preparing",
+    "preparing": "ready",
+    "ready": "picked up",
+}
 
 
 def validate_item(form, item_id=None):
@@ -108,7 +113,7 @@ def kitchen():
             "id": order_row["id"],
             "customer": order_row["customer_name"],
             "time": created_at.strftime("%-I:%M %p"),
-            "status": order_row["status"],
+            "status": order_row["status"].strip().lower(),
             "items": [dict(item) for item in order_items],
             "note": order_row["notes"],
         })
@@ -258,6 +263,32 @@ def admin_menu():
         "FROM menu_items ORDER BY id"
     ).fetchall()
     return render_template("admin_menu.html", menu_items=menu_items)
+
+
+@app.route("/orders/<int:order_id>/status", methods=["POST"])
+def update_order_status(order_id):
+    database = db.get_db()
+    order = database.execute(
+        "SELECT id, status FROM orders WHERE id = ?",
+        (order_id,),
+    ).fetchone()
+    if order is None:
+        abort(404)
+
+    current = order["status"].strip().lower()
+    requested = request.form.get("next_status", "")
+
+    if NEXT_STATUS.get(current) == requested:
+        database.execute(
+            "UPDATE orders SET status = ? WHERE id = ?",
+            (requested, order_id),
+        )
+        database.commit()
+        flash(f"Order #{order_id} is now {requested}.")
+    else:
+        flash(f"Order #{order_id} is already {current}; that move is not allowed.")
+
+    return redirect(url_for("kitchen"))
 
 
 if __name__ == "__main__":

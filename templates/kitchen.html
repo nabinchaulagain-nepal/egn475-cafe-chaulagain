@@ -22,12 +22,21 @@
           <p><em>Note: {{ order.note }}</em></p>
         {% endif %}
         <footer>
-          {% if order.status == "Preparing" %}
-            <button>Mark ready</button>
-          {% elif order.status == "Received" %}
-            <button>Start preparing</button>
-          {% elif order.status == "Ready" %}
-            <button class="secondary">Picked up</button>
+          {% if order.status == "received" %}
+            <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}">
+              <input type="hidden" name="next_status" value="preparing">
+              <button type="submit">Start preparing</button>
+            </form>
+          {% elif order.status == "preparing" %}
+            <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}">
+              <input type="hidden" name="next_status" value="ready">
+              <button type="submit">Mark ready</button>
+            </form>
+          {% elif order.status == "ready" %}
+            <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}">
+              <input type="hidden" name="next_status" value="picked up">
+              <button type="submit" class="secondary">Mark picked up</button>
+            </form>
           {% endif %}
         </footer>
       </article>
