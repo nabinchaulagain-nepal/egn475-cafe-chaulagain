@@ -114,6 +114,7 @@ def kitchen():
             "customer": order_row["customer_name"],
             "time": created_at.strftime("%-I:%M %p"),
             "status": order_row["status"].strip().lower(),
+            "next_status": NEXT_STATUS.get(order_row["status"].strip().lower()),
             "items": [dict(item) for item in order_items],
             "note": order_row["notes"],
         })
