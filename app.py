@@ -176,6 +176,93 @@ def menu():
     return render_template("menu.html", menu_by_category=menu_by_category)
 
 
+@app.route("/order/new", methods=["GET", "POST"])
+@login_required
+def new_order():
+    database = db.get_db()
+    menu_items = database.execute(
+        "SELECT id, name, description, category, price_cents, available "
+        "FROM menu_items WHERE available = ? ORDER BY category, id",
+        (1,),
+    ).fetchall()
+
+    if request.method == "POST":
+        selected_items = []
+        invalid_quantity = False
+
+        for item in menu_items:
+            quantity_text = request.form.get(f"quantity_{item['id']}")
+            if quantity_text is None:
+                quantity_text = request.form.get(f"quantity-{item['id']}")
+
+            if quantity_text is None:
+                continue
+
+            try:
+                quantity = int(quantity_text)
+            except (TypeError, ValueError):
+                invalid_quantity = True
+                continue
+
+            if quantity < 0 or quantity > 20:
+                invalid_quantity = True
+            elif quantity >= 1:
+                selected_items.append((item["id"], quantity))
+
+        if invalid_quantity:
+            flash("Quantities must be whole numbers from 0 to 20.")
+        elif not selected_items:
+            flash("Select at least one item with a quantity from 1 to 20.")
+        else:
+            cursor = database.execute(
+                "INSERT INTO orders (user_id, customer_name) VALUES (?, ?)",
+                (g.user["id"], g.user["username"]),
+            )
+            order_id = cursor.lastrowid
+
+            for menu_item_id, quantity in selected_items:
+                database.execute(
+                    "INSERT INTO order_items (order_id, menu_item_id, quantity) "
+                    "VALUES (?, ?, ?)",
+                    (order_id, menu_item_id, quantity),
+                )
+
+            database.commit()
+            flash(f"Order #{order_id} placed.")
+            return redirect(url_for("my_orders"))
+
+    return render_template("order_new.html", menu_items=menu_items)
+
+
+@app.route("/orders")
+@login_required
+def my_orders():
+    database = db.get_db()
+    order_rows = database.execute(
+        "SELECT id, status, created_at FROM orders "
+        "WHERE user_id = ? ORDER BY created_at DESC, id DESC",
+        (g.user["id"],),
+    ).fetchall()
+
+    orders = []
+    for order_row in order_rows:
+        order_items = database.execute(
+            "SELECT oi.quantity, mi.name "
+            "FROM order_items AS oi "
+            "JOIN menu_items AS mi ON mi.id = oi.menu_item_id "
+            "WHERE oi.order_id = ?",
+            (order_row["id"],),
+        ).fetchall()
+        orders.append({
+            "id": order_row["id"],
+            "status": order_row["status"],
+            "created_at": order_row["created_at"],
+            "items": [dict(item) for item in order_items],
+        })
+
+    return render_template("my_orders.html", orders=orders)
+
+
 @app.route("/menu/<int:item_id>")
 def item_detail(item_id):
     item = db.get_db().execute(
@@ -376,6 +463,7 @@ def admin_menu():
 
 @app.route("/orders/<int:order_id>/status", methods=["POST"])
 @login_required
+@staff_required
 def update_order_status(order_id):
     database = db.get_db()
     order = database.execute(

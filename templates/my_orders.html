@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}My orders – Café Calle Ocho{% endblock %}
+
+{% block content %}
+  <h1>My orders</h1>
+
+  {% if orders %}
+    {% for order in orders %}
+      <article>
+        <header>
+          <strong>Order #{{ order.id }}</strong>
+          &middot; <mark>{{ order.status }}</mark>
+          {% if order.created_at %}&middot; {{ order.created_at }}{% endif %}
+        </header>
+        {% if order["items"] %}
+          <ul>
+            {% for item in order["items"] %}
+              <li>{{ item.quantity }} &times; {{ item.name }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>No items.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>You have not placed any orders.</p>
+  {% endif %}
+
+  <p><a href="{{ url_for('new_order') }}">Place a new order</a></p>
+{% endblock %}

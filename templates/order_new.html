@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Place an order – Café Calle Ocho{% endblock %}
+
+{% block content %}
+  <h1>Place an order</h1>
+
+  {% if menu_items %}
+    <form method="post">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Price</th>
+            <th>Quantity</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in menu_items %}
+            <tr>
+              <td>
+                <strong>{{ item.name }}</strong>
+                {% if item.description %}<br><small>{{ item.description }}</small>{% endif %}
+              </td>
+              <td>${{ "%.2f"|format(item.price_cents / 100) }}</td>
+              <td>
+                <input
+                  type="number"
+                  name="quantity_{{ item.id }}"
+                  min="0"
+                  max="20"
+                  value="0"
+                  aria-label="Quantity for {{ item.name }}"
+                  style="max-width: 8rem"
+                >
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <button type="submit">Place order</button>
+    </form>
+  {% else %}
+    <p>No items are available right now.</p>
+  {% endif %}
+
+  <p><a href="{{ url_for('menu') }}">Back to menu</a></p>
+{% endblock %}
