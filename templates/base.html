@@ -26,6 +26,17 @@
       <li><a href="{{ url_for('menu') }}">Menu</a></li>
       <li><a href="{{ url_for('kitchen') }}">Kitchen</a></li>
       <li><a href="{{ url_for('admin_menu') }}">Admin</a></li>
+      {% if g.user %}
+        <li><span>{{ g.user.username }}</span></li>
+        <li>
+          <form method="post" action="{{ url_for('logout') }}" style="display:inline">
+            <button type="submit" class="secondary">Logout</button>
+          </form>
+        </li>
+      {% else %}
+        <li><a href="{{ url_for('login') }}">Login</a></li>
+        <li><a href="{{ url_for('register') }}">Register</a></li>
+      {% endif %}
     </ul>
   </nav>
 

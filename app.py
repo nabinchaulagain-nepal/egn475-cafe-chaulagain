@@ -73,19 +73,71 @@ def validate_item(form, item_id=None):
     return errors
 
 
-@app.before_request
-def load_logged_in_user():
-    g.user = None
-    if "user_id" in session:
-        database = db.get_db()
-        g.user = database.execute(
-            "SELECT id, username, is_admin FROM users WHERE id = ?",
-            (session["user_id"],),
-        ).fetchone()
-
-
 @app.route("/")
 def home():
+    return redirect(url_for("menu"))
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        errors = []
+
+        if not username:
+            errors.append("Username is required.")
+        if len(password) < 8:
+            errors.append("Password must be at least 8 characters.")
+
+        if not errors:
+            database = db.get_db()
+            try:
+                database.execute(
+                    "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                    (username, generate_password_hash(password), "customer"),
+                )
+                database.commit()
+            except sqlite3.IntegrityError:
+                database.rollback()
+                errors.append("That username is taken")
+            else:
+                flash("Account created. Please log in.")
+                return redirect(url_for("login"))
+
+        return render_template("register.html", errors=errors, username=username)
+
+    return render_template("register.html", errors=[], username="")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        user = db.get_db().execute(
+            "SELECT id, username, password_hash, role FROM users WHERE username = ?",
+            (username,),
+        ).fetchone()
+
+        if user is None or not check_password_hash(user["password_hash"], password):
+            return render_template(
+                "login.html",
+                errors=["Incorrect username or password."],
+                username=username,
+            )
+
+        session.clear()
+        session["user_id"] = user["id"]
+        return redirect(url_for("menu"))
+
+    return render_template("login.html", errors=[], username="")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
     return redirect(url_for("menu"))
 
 
@@ -315,70 +367,6 @@ def update_order_status(order_id):
         flash(f"Order #{order_id} is already {current}; that move is not allowed.")
 
     return redirect(url_for("kitchen"))
-
-
-@app.route("/register", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "").strip()
-
-        if not username or not password:
-            flash("Username and password are required.")
-            return redirect(url_for("register"))
-
-        database = db.get_db()
-        existing_user = database.execute(
-            "SELECT id FROM users WHERE username = ?",
-            (username,),
-        ).fetchone()
-        if existing_user is not None:
-            flash("Username already taken. Please choose another one.")
-            return redirect(url_for("register"))
-
-        hashed_password = generate_password_hash(password)
-
-        database.execute(
-            "INSERT INTO users (username, password) VALUES (?, ?)",
-            (username, hashed_password),
-        )
-        database.commit()
-
-        flash("Registration successful! You can now log in.")
-        return redirect(url_for("login"))
-
-    return render_template("register.html")
-
-
-@app.route("/login", methods=["GET", "POST"])
-def login():
-    if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "").strip()
-
-        database = db.get_db()
-        user = database.execute(
-            "SELECT id, password FROM users WHERE username = ?",
-            (username,),
-        ).fetchone()
-        if user is None or not check_password_hash(user["password"], password):
-            flash("Invalid username or password.")
-            return redirect(url_for("login"))
-
-        session.clear()
-        session["user_id"] = user["id"]
-
-        flash("Welcome back!")
-        return redirect(url_for("home"))
-
-    return render_template("login.html")
-
-
-@app.route("/logout")
-def logout():
-    session.clear()
-    flash("You have been logged out.")
-    return redirect(url_for("home"))
 
 
 if __name__ == "__main__":
