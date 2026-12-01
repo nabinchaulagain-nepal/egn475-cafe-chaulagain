@@ -1,8 +1,10 @@
 import math
 import os
+import sqlite3
 from datetime import datetime
 
-from flask import abort, Flask, flash, redirect, render_template, request, url_for
+from flask import abort, Flask, flash, g, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
 
@@ -18,6 +20,18 @@ NEXT_STATUS = {
     "preparing": "ready",
     "ready": "picked up",
 }
+
+
+@app.before_request
+def load_logged_in_user():
+    user_id = session.get("user_id")
+    if user_id is None:
+        g.user = None
+    else:
+        g.user = db.get_db().execute(
+            "SELECT id, username, role FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
 
 
 def validate_item(form, item_id=None):
@@ -57,6 +71,17 @@ def validate_item(form, item_id=None):
         errors.append("Category must be one of: Drinks, Pastries, Sandwiches, Breakfast, Desserts.")
 
     return errors
+
+
+@app.before_request
+def load_logged_in_user():
+    g.user = None
+    if "user_id" in session:
+        database = db.get_db()
+        g.user = database.execute(
+            "SELECT id, username, is_admin FROM users WHERE id = ?",
+            (session["user_id"],),
+        ).fetchone()
 
 
 @app.route("/")
@@ -290,6 +315,70 @@ def update_order_status(order_id):
         flash(f"Order #{order_id} is already {current}; that move is not allowed.")
 
     return redirect(url_for("kitchen"))
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "").strip()
+
+        if not username or not password:
+            flash("Username and password are required.")
+            return redirect(url_for("register"))
+
+        database = db.get_db()
+        existing_user = database.execute(
+            "SELECT id FROM users WHERE username = ?",
+            (username,),
+        ).fetchone()
+        if existing_user is not None:
+            flash("Username already taken. Please choose another one.")
+            return redirect(url_for("register"))
+
+        hashed_password = generate_password_hash(password)
+
+        database.execute(
+            "INSERT INTO users (username, password) VALUES (?, ?)",
+            (username, hashed_password),
+        )
+        database.commit()
+
+        flash("Registration successful! You can now log in.")
+        return redirect(url_for("login"))
+
+    return render_template("register.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "").strip()
+
+        database = db.get_db()
+        user = database.execute(
+            "SELECT id, password FROM users WHERE username = ?",
+            (username,),
+        ).fetchone()
+        if user is None or not check_password_hash(user["password"], password):
+            flash("Invalid username or password.")
+            return redirect(url_for("login"))
+
+        session.clear()
+        session["user_id"] = user["id"]
+
+        flash("Welcome back!")
+        return redirect(url_for("home"))
+
+    return render_template("login.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have been logged out.")
+    return redirect(url_for("home"))
 
 
 if __name__ == "__main__":
