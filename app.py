@@ -2,6 +2,7 @@ import math
 import os
 import sqlite3
 from datetime import datetime
+from functools import wraps
 
 from flask import abort, Flask, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -32,6 +33,26 @@ def load_logged_in_user():
             "SELECT id, username, role FROM users WHERE id = ?",
             (user_id,),
         ).fetchone()
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if g.user is None:
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
+def staff_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if g.user["role"] != "staff":
+            abort(403)
+        return view(*args, **kwargs)
+
+    return wrapped_view
 
 
 def validate_item(form, item_id=None):
@@ -168,6 +189,8 @@ def item_detail(item_id):
 
 
 @app.route("/kitchen")
+@login_required
+@staff_required
 def kitchen():
     database = db.get_db()
     order_rows = database.execute(
@@ -209,6 +232,8 @@ def kitchen():
 
 
 @app.route("/admin/menu/new", methods=["GET", "POST"])
+@login_required
+@staff_required
 def new_menu_item():
     if request.method == "POST":
         name = request.form.get("name", "").strip()
@@ -245,6 +270,8 @@ def new_menu_item():
 
 
 @app.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
+@login_required
+@staff_required
 def edit_menu_item(item_id):
     database = db.get_db()
     item = database.execute(
@@ -302,6 +329,8 @@ def edit_menu_item(item_id):
 
 
 @app.route("/items/<int:item_id>/delete", methods=["POST"])
+@login_required
+@staff_required
 def delete_item(item_id):
     database = db.get_db()
     item = database.execute(
@@ -334,6 +363,8 @@ def delete_item(item_id):
 
 
 @app.route("/admin/menu")
+@login_required
+@staff_required
 def admin_menu():
     database = db.get_db()
     menu_items = database.execute(
@@ -344,6 +375,7 @@ def admin_menu():
 
 
 @app.route("/orders/<int:order_id>/status", methods=["POST"])
+@login_required
 def update_order_status(order_id):
     database = db.get_db()
     order = database.execute(
