@@ -24,11 +24,14 @@
     </ul>
     <ul>
       <li><a href="{{ url_for('menu') }}">Menu</a></li>
-      <li><a href="{{ url_for('kitchen') }}">Kitchen</a></li>
-      <li><a href="{{ url_for('admin_menu') }}">Admin</a></li>
       {% if g.user %}
-        <li><a href="{{ url_for('new_order') }}">New order</a></li>
-        <li><a href="{{ url_for('my_orders') }}">My orders</a></li>
+        {% if g.user["role"] == "staff" %}
+          <li><a href="{{ url_for('kitchen') }}">Kitchen</a></li>
+          <li><a href="{{ url_for('admin_menu') }}">Admin</a></li>
+        {% else %}
+          <li><a href="{{ url_for('new_order') }}">Place order</a></li>
+          <li><a href="{{ url_for('my_orders') }}">My orders</a></li>
+        {% endif %}
         <li><span>{{ g.user.username }}</span></li>
         <li>
           <form method="post" action="{{ url_for('logout') }}" style="display:inline">
