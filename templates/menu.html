@@ -3,6 +3,29 @@
 {% block title %}Menu – Café Calle Ocho{% endblock %}
 
 {% block content %}
+  <style>
+    .sold-out-row td {
+      background: #ececec;
+      color: #777;
+    }
+
+    .sold-out-row a {
+      color: #777;
+    }
+
+    .sold-out-badge {
+      display: inline-block;
+      margin-left: 0.5rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 0.25rem;
+      background: #d9534f;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+  </style>
+
   <h1>Menu</h1>
   <p>Order ahead and skip the line. Pay at the counter when you pick up.</p>
 
@@ -19,8 +42,13 @@
       </thead>
       <tbody>
         {% for item in items %}
-          <tr>
-            <td><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a></td>
+          <tr{% if not item.available %} class="sold-out-row"{% endif %}>
+            <td>
+              <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+              {% if not item.available %}
+                <span class="sold-out-badge">Sold out</span>
+              {% endif %}
+            </td>
             <td>{{ item.description }}</td>
             <td>${{ "%.2f"|format(item.price_cents / 100) }}</td>
             <td>
