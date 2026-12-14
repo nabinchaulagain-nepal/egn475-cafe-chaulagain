@@ -5,14 +5,37 @@
 {% block content %}
   <h1>My orders</h1>
 
+  {% set status_text = {
+    "received": "Not ready yet. We have your order and will start it soon.",
+    "preparing": "Not ready yet. Your order is being prepared.",
+    "ready": "Ready! Pick it up at the counter.",
+    "picked up": "Picked up. Thank you!"
+  } %}
+  {% set steps = ["received", "preparing", "ready", "picked up"] %}
+
   {% if orders %}
+    <p>
+      This page checks for updates every 20 seconds.
+      <a href="{{ url_for('my_orders') }}" role="button" class="secondary">Check now</a>
+    </p>
+
     {% for order in orders %}
       <article>
         <header>
           <strong>Order #{{ order.id }}</strong>
-          &middot; <mark>{{ order.status }}</mark>
           {% if order.created_at %}&middot; {{ order.created_at }}{% endif %}
         </header>
+
+        <p style="font-size:1.25rem; font-weight:700; margin-bottom:0.25rem;">
+          {{ status_text.get(order.status, order.status) }}
+        </p>
+        <p>
+          {% for step in steps %}
+            {% if step == order.status %}<mark><strong>{{ step|capitalize }}</strong></mark>{% else %}<small>{{ step|capitalize }}</small>{% endif %}
+            {% if not loop.last %} &rarr; {% endif %}
+          {% endfor %}
+        </p>
+
         {% if order["items"] %}
           <ul>
             {% for item in order["items"] %}
@@ -24,6 +47,10 @@
         {% endif %}
       </article>
     {% endfor %}
+
+    <script>
+      setTimeout(function () { window.location.reload(); }, 20000);
+    </script>
   {% else %}
     <p>You have not placed any orders.</p>
   {% endif %}
