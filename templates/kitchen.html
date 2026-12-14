@@ -4,12 +4,18 @@
 
 {% block content %}
   <h1>Kitchen board</h1>
-  <p>{{ orders|length }} open orders &middot; oldest first</p>
+  {% set open_orders = orders|rejectattr("status", "equalto", "picked up")|list %}
+  <p>{{ open_orders|length }} open orders &middot; oldest first, left to right</p>
 
   <div class="grid">
-    {% for order in orders %}
-      <article>
+    {% for order in open_orders %}
+      <article{% if loop.first %} style="border: 3px solid #000;"{% endif %}>
         <header>
+          {% if loop.first %}
+            <p style="margin:0 0 0.25rem; font-weight:700;">OLDEST ORDER &middot; DO THIS FIRST</p>
+          {% else %}
+            <p style="margin:0 0 0.25rem;"><small>Order {{ loop.index }} of {{ open_orders|length }} in line</small></p>
+          {% endif %}
           <strong>#{{ order.id }}</strong> &middot; {{ order.customer }} &middot; {{ order.time }}<br>
           <mark>{{ order.status }}</mark>
         </header>
@@ -30,6 +36,8 @@
           {% endif %}
         </footer>
       </article>
+    {% else %}
+      <p>No open orders.</p>
     {% endfor %}
   </div>
 
