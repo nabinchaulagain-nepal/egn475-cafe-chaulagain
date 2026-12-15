@@ -55,3 +55,34 @@ def test_staff_can_open_kitchen_board(client):
     assert response.status_code == 200
 
     assert b"Kitchen board" in response.data
+
+
+# EDGE CASE (mine): restaurant policy, the kitchen board is for staff only
+def test_customer_cannot_open_kitchen_board(client):
+    login(client, "marta", "martapass123")
+    response = client.get("/kitchen")
+    assert response.status_code == 403
+
+
+# EDGE CASE (mine): a quantity of 0 is invalid, it must not create an order
+def test_quantity_zero_is_rejected(client):
+    login(client, "marta", "martapass123")
+    response = client.post("/order/new", data={"quantity_1": "0"})
+    assert response.status_code == 200
+    assert b"Select at least one item" in response.data
+
+
+# EDGE CASE (mine): a logged-out person is no longer in our system, so they cannot order
+def test_logged_out_user_cannot_order(client):
+    response = client.post("/order/new", data={"quantity_1": "2"})
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/login"
+
+
+# EDGE CASE (mine): ready is not the final step, the order must go forward to be finished, never back
+def test_ready_order_cannot_go_back_to_received(client, app):
+    login(client, "staff", "staffpass123")
+    client.post("/orders/40/status", data={"next_status": "received"})
+    with app.app_context():
+        order = db.get_db().execute("SELECT status FROM orders WHERE id = 40").fetchone()
+    assert order["status"] == "ready"
