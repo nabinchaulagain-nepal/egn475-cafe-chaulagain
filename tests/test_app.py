@@ -124,3 +124,15 @@ def test_order_time_is_cafe_local_time(client, app):
     saved = datetime.strptime(created_at, "%Y-%m-%d %H:%M:%S")
     cafe_now = datetime.now(ZoneInfo("America/New_York")).replace(tzinfo=None)
     assert abs((cafe_now - saved).total_seconds()) < 60
+
+
+# REGRESSION (bug #5): a password made only of spaces must be rejected
+def test_password_of_only_spaces_is_rejected(client, app):
+    response = client.post("/register", data={"username": "spacetest", "password": " " * 8})
+    assert response.status_code == 200
+    assert b"Password must be at least 8 characters" in response.data
+    with app.app_context():
+        user = db.get_db().execute(
+            "SELECT id FROM users WHERE username = 'spacetest'"
+        ).fetchone()
+    assert user is None

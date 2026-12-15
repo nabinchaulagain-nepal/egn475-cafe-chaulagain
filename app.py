@@ -120,8 +120,9 @@ def register():
 
         if not username:
             errors.append("Username is required.")
-        if len(password) < 8:
-            errors.append("Password must be at least 8 characters.")
+        # Bug #5: spaces do not count, so "        " is not a valid password.
+        if len(password.strip()) < 8:
+            errors.append("Password must be at least 8 characters, not counting spaces.")
 
         if not errors:
             database = db.get_db()
