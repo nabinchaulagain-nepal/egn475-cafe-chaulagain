@@ -3,6 +3,7 @@ import os
 import sqlite3
 from datetime import datetime
 from functools import wraps
+from zoneinfo import ZoneInfo
 
 from flask import abort, Flask, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -16,6 +17,7 @@ os.makedirs(app.instance_path, exist_ok=True)
 db.init_app(app)
 
 CATEGORIES = ["Drinks", "Pastries", "Sandwiches", "Breakfast", "Desserts"]
+CAFE_TIMEZONE = ZoneInfo("America/New_York")  # the cafe is in Miami
 NEXT_STATUS = {
     "received": "preparing",
     "preparing": "ready",
@@ -233,9 +235,11 @@ def new_order():
         elif not selected_items:
             flash("Select at least one item with a quantity from 1 to 20.")
         else:
+            # Bug #4: SQLite's default timestamp is UTC, so save the cafe's local time.
+            created_at = datetime.now(CAFE_TIMEZONE).strftime("%Y-%m-%d %H:%M:%S")
             cursor = database.execute(
-                "INSERT INTO orders (user_id, customer_name) VALUES (?, ?)",
-                (g.user["id"], g.user["username"]),
+                "INSERT INTO orders (user_id, customer_name, created_at) VALUES (?, ?, ?)",
+                (g.user["id"], g.user["username"], created_at),
             )
             order_id = cursor.lastrowid
 
@@ -278,10 +282,11 @@ def my_orders():
             "WHERE oi.order_id = ?",
             (order_row["id"],),
         ).fetchall()
+        placed_at = datetime.strptime(order_row["created_at"], "%Y-%m-%d %H:%M:%S")
         orders.append({
             "id": order_row["id"],
             "status": order_row["status"],
-            "created_at": order_row["created_at"],
+            "created_at": placed_at.strftime("%b %-d, %-I:%M %p"),
             "items": [dict(item) for item in order_items],
         })
 

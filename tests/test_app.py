@@ -108,3 +108,19 @@ def test_menu_add_button_links_to_order_form(client):
     order_form = client.get("/order/new?item=1")
     assert order_form.status_code == 200
     assert b'name="quantity_1"' in order_form.data
+
+
+# REGRESSION (bug #4): order times must be saved in the cafe's local time, not UTC
+def test_order_time_is_cafe_local_time(client, app):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    login(client, "marta", "martapass123")
+    client.post("/order/new", data={"quantity_1": "1"})
+    with app.app_context():
+        created_at = db.get_db().execute(
+            "SELECT created_at FROM orders ORDER BY id DESC LIMIT 1"
+        ).fetchone()[0]
+    saved = datetime.strptime(created_at, "%Y-%m-%d %H:%M:%S")
+    cafe_now = datetime.now(ZoneInfo("America/New_York")).replace(tzinfo=None)
+    assert abs((cafe_now - saved).total_seconds()) < 60
