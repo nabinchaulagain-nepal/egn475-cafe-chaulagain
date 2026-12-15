@@ -60,7 +60,7 @@
               {% if not item.available %}
                 <button disabled>Sold out</button>
               {% else %}
-                <button>Add</button>
+                <a role="button" href="{{ url_for('new_order', item=item.id) }}">Add</a>
               {% endif %}
             </td>
           </tr>

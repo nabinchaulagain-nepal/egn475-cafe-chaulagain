@@ -250,7 +250,13 @@ def new_order():
             flash(f"Order #{order_id} placed.")
             return redirect(url_for("my_orders"))
 
-    return render_template("order_new.html", menu_items=menu_items)
+    # Bug #3: the Add button on the menu sends ?item=<id>; start that item at quantity 1.
+    selected_item_id = request.args.get("item", type=int)
+    return render_template(
+        "order_new.html",
+        menu_items=menu_items,
+        selected_item_id=selected_item_id,
+    )
 
 
 @app.route("/orders")

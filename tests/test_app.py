@@ -98,3 +98,13 @@ def test_username_differing_only_by_case_is_rejected(client, app):
             "SELECT COUNT(*) FROM users WHERE lower(username) = 'marta'"
         ).fetchone()[0]
     assert count == 1
+
+
+# REGRESSION (bug #3): the Add button on the menu must lead to the order form
+def test_menu_add_button_links_to_order_form(client):
+    login(client, "marta", "martapass123")
+    menu = client.get("/menu")
+    assert b'href="/order/new?item=1"' in menu.data
+    order_form = client.get("/order/new?item=1")
+    assert order_form.status_code == 200
+    assert b'name="quantity_1"' in order_form.data
