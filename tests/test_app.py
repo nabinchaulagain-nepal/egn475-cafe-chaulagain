@@ -86,3 +86,15 @@ def test_ready_order_cannot_go_back_to_received(client, app):
     with app.app_context():
         order = db.get_db().execute("SELECT status FROM orders WHERE id = 40").fetchone()
     assert order["status"] == "ready"
+
+
+# REGRESSION (bug #1): "Marta" must not be accepted when "marta" already exists
+def test_username_differing_only_by_case_is_rejected(client, app):
+    response = client.post("/register", data={"username": "Marta", "password": "12345678"})
+    assert response.status_code == 200
+    assert b"That username is taken" in response.data
+    with app.app_context():
+        count = db.get_db().execute(
+            "SELECT COUNT(*) FROM users WHERE lower(username) = 'marta'"
+        ).fetchone()[0]
+    assert count == 1

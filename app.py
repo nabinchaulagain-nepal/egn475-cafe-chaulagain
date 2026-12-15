@@ -123,6 +123,15 @@ def register():
 
         if not errors:
             database = db.get_db()
+            # Bug #1: "Marta" and "marta" must count as the same username.
+            existing = database.execute(
+                "SELECT id FROM users WHERE lower(username) = lower(?)",
+                (username,),
+            ).fetchone()
+            if existing is not None:
+                errors.append("That username is taken")
+
+        if not errors:
             try:
                 database.execute(
                     "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
